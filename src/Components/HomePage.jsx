@@ -1,9 +1,17 @@
+// ✅ Fixed Imports
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from 'react-router-dom';
-import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { Link } from "react-router-dom";
+
+// Before
+// import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+
+// After ✅
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
+
 
 const quotes = [
   "Push yourself, because no one else is going to do it for you.",
