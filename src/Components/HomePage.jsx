@@ -154,6 +154,54 @@ export default function DashboardWithHistory() {
   const [mode, setMode] = useState("work");
   const workDuration = 25 * 60;
   const breakDuration = 5 * 60;
+   const [isPressed, setIsPressed] = useState(false);
+    const icons = [
+    {
+      name: "Google",
+      href: "https://www.google.com",
+      bg: "bg-gradient-to-r from-blue-500 via-red-500 to-yellow-400",
+      svg: (
+        <svg className="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+          <path
+            fill="#fff"
+            d="M23.989 12.743v9.267h12.102c-.502 2.601-2.707 7.615-12.102 7.615-7.282 0-13.198-5.963-13.198-13.314s5.916-13.314 13.198-13.314c4.141 0 6.928 1.785 8.51 3.325l5.813-5.613C34.729 2.45 29.897 0 23.989 0 10.737 0 0 10.794 0 24s10.737 24 23.989 24c13.789 0 22.969-9.69 22.969-23.293 0-1.554-.176-2.731-.396-3.964H23.989z"
+          />
+        </svg>
+      ),
+    },
+    {
+      name: "ChatGPT",
+      href: "https://chat.openai.com/",
+      bg: "bg-gradient-to-r from-green-400 via-teal-500 to-cyan-500",
+      svg: (
+        <svg
+          className="w-6 h-6"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 22.5C6.201 22.5 1.5 17.799 1.5 12S6.201 1.5 12 1.5 22.5 6.201 22.5 12 17.799 22.5 12 22.5z" />
+          <path d="M12 5.25a6.75 6.75 0 100 13.5 6.75 6.75 0 000-13.5zM12 17.25a5.25 5.25 0 110-10.5 5.25 5.25 0 010 10.5z" />
+        </svg>
+      ),
+    },
+    {
+      name: "YouTube",
+      href: "https://www.youtube.com/",
+      bg: "bg-gradient-to-r from-red-600 via-red-500 to-red-400",
+      svg: (
+        <svg
+          className="w-6 h-6"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M23.498 6.186a2.982 2.982 0 00-2.096-2.096C19.594 3.5 12 3.5 12 3.5s-7.594 0-9.402.59a2.982 2.982 0 00-2.096 2.096C0 8 0 12 0 12s0 4 0.502 5.814a2.982 2.982 0 002.096 2.096C4.406 20.5 12 20.5 12 20.5s7.594 0 9.402-.59a2.982 2.982 0 002.096-2.096C24 16 24 12 24 12s0-4-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+        </svg>
+      ),
+    },
+  ];
+
 
   useEffect(() => {
     if (!isRunning) return;
@@ -198,6 +246,21 @@ export default function DashboardWithHistory() {
   const [quickNote, setQuickNote] = useState("");
   const [dailyGoal, setDailyGoal] = useState("Complete 3 tasks and study for 2 hours");
   const [searchQuery, setSearchQuery] = useState("");
+   const navLinks = [
+    { to: "/notes", label: "Notes" },
+    { to: "/planning", label: "Planning" },
+    { to: "/progress", label: "Progress" },
+    { to: "/rivision", label: "Rivision" },
+  ];
+
+   const [year, setYear] = useState("");
+  const handleSearch = () => {
+    if (year) {
+      alert(`Searching questions for year: ${year}`);
+      // Yahan tu API call ya routing implement kar sakta hai
+    } else {
+      alert("Please enter a year");
+    }}
 
   const TasksList = ({ taskList, onToggle, isDraggable = false }) => {
     if (isDraggable) {
@@ -417,7 +480,7 @@ export default function DashboardWithHistory() {
 
   return (
     <div className={`min-h-screen scroll-smooth ${darkMode ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900"} transition-colors duration-300`}>
-      <AnimatePresence>
+      {/* <AnimatePresence>
         {sidebarOpen && (
           <motion.div
             initial={{ opacity: 0 }}
@@ -427,7 +490,7 @@ export default function DashboardWithHistory() {
             className="fixed inset-0 bg-black z-40 md:hidden"
           />
         )}
-      </AnimatePresence>
+      </AnimatePresence> */}
 
       <motion.aside
         initial={{ x: -300 }}
@@ -536,12 +599,20 @@ export default function DashboardWithHistory() {
         </div>
         <ul className="mt-4 space-y-4 p-4">
           <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">🏠 Home</li>
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">⚙️ Settings</li>
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">📝 Notes</li>
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">📚 Homework</li>
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer text-red-400">
-            🚪 Logout
-          </li>
+         <Link to="/setting">
+         <li className="hover:bg-gray-800 p-2 rounded-lg cursor-pointer text-blue-400 font-semibold flex items-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-md">
+         ⚙️ <span>Settings</span>
+         </li>
+         </Link>
+
+         <Link to="/notes"><li className="hover:bg-gray-700 p-2 rounded cursor-pointer">📝 Notes</li></Link>
+                  <Link to="/homework"> <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">📚 Homework</li></Link>
+          <Link to="/landingpage">
+         <li className="hover:bg-gray-700 p-2 rounded cursor-pointer text-red-400">
+        🚪 Logout
+        </li>
+        </Link>
+
         </ul>
       </div>
 
@@ -554,26 +625,30 @@ export default function DashboardWithHistory() {
       )}
     </div>
           </div>
-          <nav className="hidden md:flex items-center gap-6">
-            {[
-             
-              { to: "/", label: "LandingPage" },
-              { to: "/notes", label: "Notes" },
-              { to: "/planning", label: "Planning" },
-              { to: "/progress", label: "Progress" },
-              { to: "/rivision", label: "Rivision" },
-           
-            ].map(({ to, label }) => (
-              <Link
-                key={label}
-                to={to}
-                className={`text-base font-medium hover:text-indigo-200 transition ${page === label.toLowerCase() ? "text-indigo-100 underline" : ""}`}
-                onClick={() => setPage(label.toLowerCase())}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
+           <nav className="hidden md:flex items-center gap-8 bg-gray-900/30 backdrop-blur-md px-6 py-3 rounded-full shadow-lg">
+      {navLinks.map(({ to, label }) => (
+        <Link
+          key={label}
+          to={to}
+          onClick={() => setPage(label.toLowerCase())}
+          className={`
+            relative text-white font-semibold text-lg
+            transition-all duration-300
+            hover:text-indigo-400
+            ${page === label.toLowerCase() ? "text-indigo-300" : ""}
+          `}
+        >
+          {label}
+          {/* Animated underline */}
+          <span
+            className={`absolute left-0 -bottom-1 h-0.5 bg-indigo-400 transition-all duration-300 ${
+              page === label.toLowerCase() ? "w-full" : "w-0"
+            }`}
+          ></span>
+        </Link>
+      ))}
+    </nav>
+
           <div className="flex items-center gap-4">
             <input
               type="text"
@@ -775,6 +850,7 @@ export default function DashboardWithHistory() {
                     View Full Calendar
                   </button>
                 </div>
+                
 
                 <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
                   <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-gray-800 dark:text-white">
@@ -849,6 +925,7 @@ export default function DashboardWithHistory() {
                   ))}
                 </div>
               </motion.section>
+              
 
               <motion.section
                 initial={{ opacity: 0, y: 30 }}
@@ -887,6 +964,67 @@ export default function DashboardWithHistory() {
             </>
           )}
 
+      
+          
+
+    <div className="fixed top-[30%] right-0 flex flex-col gap-4 z-50">
+      {icons.map((icon) => (
+        <a
+          key={icon.name}
+          href={icon.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${icon.bg} p-3 rounded-l-full shadow-xl hover:shadow-[0_0_20px_rgba(255,255,255,0.5)] transition-all duration-300 flex items-center justify-center transform hover:scale-110`}
+        >
+          {icon.svg}
+        </a>
+      ))}
+    </div>
+
+         
+        <Link to="/play-game">
+      <button
+        onMouseDown={() => setIsPressed(true)}
+        onMouseUp={() => setIsPressed(false)}
+        onMouseLeave={() => setIsPressed(false)}
+        className={`fixed bottom-[120px] right-8 px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 via-pink-500 to-blue-500 text-white font-bold text-sm shadow-2xl hover:shadow-[0_0_25px_rgba(255,255,255,0.5)] focus:outline-none focus:ring-4 focus:ring-purple-400 transition-all duration-300 flex items-center gap-3 overflow-hidden z-50 transform ${
+          isPressed ? "scale-90" : "hover:scale-110"
+        }`}
+      >
+        {/* Game Controller Icon */}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-5 h-5 text-white animate-bounce"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.5}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01M3 12a9 9 0 0118 0 9 9 0 01-18 0z"
+          />
+        </svg>
+
+        {/* Lightning / Spark Icon */}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-4 h-4 text-yellow-300 animate-ping"
+          fill="currentColor"
+          viewBox="0 0 20 20"
+        >
+          <path d="M11.3 1L3 13h7v6l8-12h-7L11.3 1z" />
+        </svg>
+
+        Play Game & Quizes
+
+        {/* Glow Overlay */}
+        <span className="absolute inset-0 bg-white opacity-0 hover:opacity-10 transition-opacity duration-300 rounded-full" />
+      </button>
+    </Link>
+          
+
           <Link to="/chat">
             <motion.button
               className="fixed bottom-8 right-8 px-8 py-4 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-base shadow-2xl hover:shadow-3xl hover:from-blue-600 hover:to-purple-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 flex items-center gap-3 overflow-hidden z-50"
@@ -914,6 +1052,67 @@ export default function DashboardWithHistory() {
             </motion.button>
           </Link>
 
+
+
+
+              
+<div className="flex justify-center items-center gap-8 mt-10 flex-wrap">
+      {/* Take a Test Card */}
+      <div className="w-64 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-2xl p-6 shadow-2xl hover:shadow-[0_0_25px_rgba(255,255,255,0.6)] transition-all duration-300 transform hover:scale-105 cursor-pointer">
+        <div className="flex flex-col items-center text-center text-white">
+          <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center mb-4 shadow-lg">
+            <svg
+              className="w-7 h-7 text-purple-700"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9 12h6m-6 4h6M5 8h14M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"
+              />
+            </svg>
+          </div>
+          <h3 className="font-bold text-lg">Take a Test</h3>
+          <p className="text-sm text-gray-200 mt-1">Test your knowledge & earn points!</p>
+          <Link to="/take-test">
+            <button className="mt-4 px-5 py-1.5 rounded-full bg-white text-purple-700 font-semibold hover:bg-purple-200 transition-all duration-300">
+              Start
+            </button>
+          </Link>
+        </div>
+      </div>
+
+      {/* Question Search Card */}
+      <div className="w-64 bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 rounded-2xl p-6 shadow-2xl hover:shadow-[0_0_25px_rgba(255,255,255,0.6)] transition-all duration-300 transform hover:scale-105 cursor-pointer">
+        <div className="flex flex-col items-center text-center text-white">
+          <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center mb-4 shadow-lg">
+            <svg
+              className="w-7 h-7 text-purple-700"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          <h3 className="font-bold text-lg">Question Search</h3>
+          <p className="text-sm text-gray-200 mt-1">Find questions by year & topic.</p>
+          <Link to="/question-search">
+            <button className="mt-4 px-5 py-1.5 rounded-full bg-white text-purple-700 font-semibold hover:bg-purple-200 transition-all duration-300">
+              Search
+            </button>
+          </Link>
+        </div>
+      </div>
+    </div>
           {page === "history" && (
             <motion.section
               initial={{ opacity: 0, y: 30 }}
@@ -934,6 +1133,7 @@ export default function DashboardWithHistory() {
                 <ProgressSummary progress={previousDayData.progress} />
               </div>
             </motion.section>
+            
           )}
         </main>
       </div>

@@ -13,7 +13,12 @@ import ProgressPage from './Components/ProgressPage';
 import RivisionPage from './Components/RivisionPage';
 import Prodotimer from './Components/Prodotimer';
 import ProfilePage from './Components/ProfilePage';
-import Profileedit from './Components/Profileedit';
+// import Profileedit from './Components/Profileedit';
+// import GamingCard from './Components/GamingCard'; // Import GamingCard component
+import Setting from './Components/Setting'; 
+import HomeworkPage from './Components/Homework'; 
+import Game from './Components/Game';
+import Chatbot from './UniquePages/AImentor.jsx';
 
 
 function App() {
@@ -37,10 +42,15 @@ function App() {
             <Route path="/signup" element={<RegistrationPage />} />
             <Route path="/timer" element={<Prodotimer />} />
              <Route path="/profile" element={<ProfilePage/>} />
-              <Route path="/profileedit" element={<Profileedit/>} />
+              {/* <Route path="/profileedit" element={<Profileedit/>} /> */}
                <Route path="/guardian" element={<GuardianPage/>} />
                  <Route path="/rivision" element={<RivisionPage />} />
-                 
+                 <Route path="/landingpage" element={<LandingPage />} />
+                 <Route path="/setting" element={<Setting />} />
+                 <Route path="/homework" element={<HomeworkPage />} />
+                 <Route path="/play-game" element={<Game />} />
+                  <Route path="/chat" element={<Chatbot />} />
+                
               
       </Routes>
     </Router>

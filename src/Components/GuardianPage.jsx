@@ -1,393 +1,279 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { useNavigate } from 'react-router-dom';
-import { LinearProgress } from '@mui/material'; // Assuming Material-UI for attractive progress bars
+import { useState, useEffect } from "react";
+import {
+  FiUsers,
+  FiCheckSquare,
+  FiCalendar,
+  FiEdit3,
+  FiPlus,
+  FiTrendingUp,
+  FiStar,
+  FiSearch,
+  FiBookOpen,
+  FiX,
+  FiAward,
+  FiPieChart,
+  FiClock,
+} from "react-icons/fi";
 
-// Mock data for students
+// Mock data
 const mockStudents = [
-  {
-    id: 1,
-    name: "Ajmer Singh",
-    studyHours: 45,
-    maxStudyHours: 50,
-    homeworkCompletion: 80, // Percentage
-    notesTaken: 15,
-    maxNotes: 20,
-    growthRate: 75,
-    tasks: [
-      { text: "Review Math Chapter 3", completed: true, dueDate: "2025-09-01", priority: "High" },
-      { text: "Write History notes", completed: false, dueDate: "2025-08-30", priority: "Medium" },
-      { text: "Practice flashcards", completed: true, dueDate: "2025-08-29", priority: "Low" },
-    ],
-  },
-  {
-    id: 2,
-    name: "Jane Doe",
-    studyHours: 32,
-    maxStudyHours: 50,
-    homeworkCompletion: 78,
-    notesTaken: 12,
-    maxNotes: 20,
-    growthRate: 68,
-    tasks: [
-      { text: "Complete Physics lab", completed: false, dueDate: "2025-09-02", priority: "High" },
-      { text: "Read Literature book", completed: true, dueDate: "2025-08-31", priority: "Medium" },
-    ],
-  },
-  // Add more students
+  { id: 1, name: "Alice Johnson", avatar: "👩‍🎓", class: "Grade 5", progress: 92, history: [
+      { title: "Math Magic", status: "Completed", score: 95 },
+      { title: "Science Quest", status: "Pending", score: 0 },
+    ] },
+  { id: 2, name: "Bob Smith", avatar: "👨‍🎓", class: "Grade 5", progress: 70, history: [
+      { title: "History Journey", status: "Completed", score: 80 },
+      { title: "Geometry World", status: "Completed", score: 60 },
+    ] },
+  { id: 3, name: "Carol Davis", avatar: "👩‍🎓", class: "Grade 6", progress: 85, history: [
+      { title: "Space Mission", status: "Completed", score: 90 },
+      { title: "English Grammar", status: "Pending", score: 0 },
+    ] },
+  { id: 4, name: "David Wilson", avatar: "👨‍🎓", class: "Grade 6", progress: 60, history: [
+      { title: "Art Creation", status: "Completed", score: 55 },
+      { title: "Science Galaxy", status: "Pending", score: 0 },
+    ] },
 ];
 
-export default function TeacherPanel() {
-  const navigate = useNavigate();
-  const [selectedStudentId, setSelectedStudentId] = useState(mockStudents[0].id);
+const GuardianPage = () => {
+  const [selectedStudents, setSelectedStudents] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [newHomework, setNewHomework] = useState("");
-  const [newDueDate, setNewDueDate] = useState("");
-  const [newPriority, setNewPriority] = useState("Medium");
-  const [students, setStudents] = useState(mockStudents);
-  const [message, setMessage] = useState("");
-  const [sortBy, setSortBy] = useState("dueDate");
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    dueDate: "",
+  });
+  const [assignments, setAssignments] = useState([]);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [toast, setToast] = useState({ msg: "", type: "" });
 
-  const selectedStudent = students.find(s => s.id === selectedStudentId) || mockStudents[0];
+  useEffect(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    setFormData((prev) => ({
+      ...prev,
+      dueDate: tomorrow.toISOString().split("T")[0],
+    }));
+  }, []);
 
-  const filteredStudents = students.filter(student =>
-    student.name.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredStudents = mockStudents.filter((s) =>
+    s.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const sortedTasks = [...selectedStudent.tasks].sort((a, b) => {
-    if (sortBy === "dueDate") return new Date(a.dueDate) - new Date(b.dueDate);
-    if (sortBy === "priority") {
-      const priorities = { High: 3, Medium: 2, Low: 1 };
-      return priorities[b.priority] - priorities[a.priority];
-    }
-    return 0;
-  });
-
-  const handleAssignHomework = () => {
-    if (!newHomework.trim()) return;
-    updateStudent({
-      tasks: [...selectedStudent.tasks, { text: newHomework, completed: false, dueDate: newDueDate, priority: newPriority }],
-      homeworkCompletion: calculateHomeworkCompletion([...selectedStudent.tasks, { completed: false }]),
-    });
-    setNewHomework("");
-    setNewDueDate("");
-    setNewPriority("Medium");
-  };
-
-  const toggleTaskComplete = (taskIndex) => {
-    const updatedTasks = selectedStudent.tasks.map((task, idx) =>
-      idx === taskIndex ? { ...task, completed: !task.completed } : task
+  const toggleStudent = (id) => {
+    setSelectedStudents((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
-    updateStudent({
-      tasks: updatedTasks,
-      homeworkCompletion: calculateHomeworkCompletion(updatedTasks),
-    });
   };
 
-  const deleteTask = (taskIndex) => {
-    const updatedTasks = selectedStudent.tasks.filter((_, idx) => idx !== taskIndex);
-    updateStudent({
-      tasks: updatedTasks,
-      homeworkCompletion: calculateHomeworkCompletion(updatedTasks),
-    });
+  const showToast = (msg, type = "success") => {
+    setToast({ msg, type });
+    setTimeout(() => setToast({ msg: "", type: "" }), 3000);
   };
 
-  const calculateHomeworkCompletion = (tasks) => {
-    if (tasks.length === 0) return 0;
-    return Math.round((tasks.filter(t => t.completed).length / tasks.length) * 100);
-  };
+  const handleAssign = (e) => {
+    e.preventDefault();
+    if (!formData.title || selectedStudents.length === 0) {
+      showToast("Please add title and select students!", "error");
+      return;
+    }
 
-  const updateStudent = (updates) => {
-    setStudents(students.map(s => s.id === selectedStudentId ? { ...s, ...updates } : s));
-  };
-
-  const sendMessage = () => {
-    if (!message.trim()) return;
-    alert(`Message sent to ${selectedStudent.name}: ${message}`);
-    setMessage("");
-    // In real app, integrate with messaging system
-  };
-
-  const exportData = () => {
-    const data = JSON.stringify(selectedStudent, null, 2);
-    const blob = new Blob([data], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${selectedStudent.name}_progress.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const newAssignment = {
+      id: Date.now(),
+      ...formData,
+      students: selectedStudents.map((id) =>
+        mockStudents.find((s) => s.id === id)
+      ),
+      createdAt: new Date().toLocaleDateString(),
+    };
+    setAssignments([newAssignment, ...assignments]);
+    setFormData({ title: "", description: "", dueDate: "" });
+    setSelectedStudents([]);
+    showToast("Homework Assigned Successfully! 🎉", "success");
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-indigo-900 dark:to-blue-900 p-8 text-gray-800 dark:text-white">
-      <motion.header
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-8 flex items-center justify-between"
-      >
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-blue-600 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-100 transition font-medium"
-          aria-label="Go back"
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-indigo-950 text-white p-6 sm:p-10">
+      {/* Toast */}
+      {toast.msg && (
+        <div
+          className={`fixed top-4 right-4 px-5 py-3 rounded-xl z-50 shadow-2xl ${
+            toast.type === "success" ? "bg-green-500" : "bg-red-500"
+          }`}
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to Dashboard
-        </button>
-        <h1 className="text-3xl font-extrabold">Teacher Panel - Student Monitoring</h1>
-      </motion.header>
+          {toast.msg}
+        </div>
+      )}
 
-      {/* Student Search and Selector */}
-      <motion.section
-        initial={{ opacity: 0, x: -30 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6 mb-8"
-      >
-        <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-          <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          Find Student
-        </h2>
-        <input
-          type="text"
-          placeholder="Search student by name..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-blue-500 transition text-lg"
-          aria-label="Search students"
-        />
-        <ul className="mt-4 space-y-3 max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500 scrollbar-track-gray-200 dark:scrollbar-track-gray-700">
-          {filteredStudents.map(student => (
-            <li key={student.id}>
-              <button
-                onClick={() => setSelectedStudentId(student.id)}
-                className={`w-full text-left p-4 rounded-xl transition shadow-md ${
-                  selectedStudentId === student.id
-                    ? "bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300"
-                    : "hover:bg-gray-100 dark:hover:bg-gray-700"
-                }`}
-                aria-selected={selectedStudentId === student.id}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                    {student.name[0]}
-                  </div>
-                  <span className="text-lg font-medium">{student.name}</span>
-                </div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </motion.section>
+      {/* Header */}
+      <div className="text-center py-8">
+        <h1 className="text-5xl font-extrabold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+          Guardian Dashboard 🚀
+        </h1>
+        <p className="text-gray-400 mt-2">Track, Assign & Motivate Learners ✨</p>
+      </div>
 
-      {/* Progress Bars Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
-      >
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6">
-          <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
-            <svg className="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Study Hours
-          </h3>
-          <LinearProgress
-            variant="determinate"
-            value={(selectedStudent.studyHours / selectedStudent.maxStudyHours) * 100}
-            className="h-3 rounded-full mb-2"
-            sx={{
-              backgroundColor: '#e5e7eb',
-              '& .MuiLinearProgress-bar': { backgroundColor: '#10b981' },
-            }}
-          />
-          <p className="text-center font-medium">{selectedStudent.studyHours} / {selectedStudent.maxStudyHours} hours</p>
-        </div>
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6">
-          <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
-            <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            Homework Completion
-          </h3>
-          <LinearProgress
-            variant="determinate"
-            value={selectedStudent.homeworkCompletion}
-            className="h-3 rounded-full mb-2"
-            sx={{
-              backgroundColor: '#e5e7eb',
-              '& .MuiLinearProgress-bar': { backgroundColor: '#3b82f6' },
-            }}
-          />
-          <p className="text-center font-medium">{selectedStudent.homeworkCompletion}%</p>
-        </div>
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6">
-          <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
-            <svg className="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Notes Taken
-          </h3>
-          <LinearProgress
-            variant="determinate"
-            value={(selectedStudent.notesTaken / selectedStudent.maxNotes) * 100}
-            className="h-3 rounded-full mb-2"
-            sx={{
-              backgroundColor: '#e5e7eb',
-              '& .MuiLinearProgress-bar': { backgroundColor: '#f59e0b' },
-            }}
-          />
-          <p className="text-center font-medium">{selectedStudent.notesTaken} / {selectedStudent.maxNotes}</p>
-        </div>
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6">
-          <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
-            <svg className="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 8" />
-            </svg>
-            Growth Rate
-          </h3>
-          <LinearProgress
-            variant="determinate"
-            value={selectedStudent.growthRate}
-            className="h-3 rounded-full mb-2"
-            sx={{
-              backgroundColor: '#e5e7eb',
-              '& .MuiLinearProgress-bar': { backgroundColor: '#8b5cf6' },
-            }}
-          />
-          <p className="text-center font-medium">{selectedStudent.growthRate}%</p>
-        </div>
-      </motion.section>
+      {/* Stats Section */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+        {[
+          { icon: <FiUsers />, label: "Total Students", value: mockStudents.length },
+          { icon: <FiCheckSquare />, label: "Completed HW", value: 24 },
+          { icon: <FiClock />, label: "Pending HW", value: 6 },
+          { icon: <FiPieChart />, label: "Avg Progress", value: "82%" },
+        ].map((stat, i) => (
+          <div
+            key={i}
+            className="p-5 rounded-2xl bg-gradient-to-br from-gray-800/50 to-gray-900/60 border border-indigo-800/40 shadow-lg hover:scale-105 transition-all text-center"
+          >
+            <div className="text-3xl text-blue-400 mb-2 mx-auto">{stat.icon}</div>
+            <h2 className="text-xl font-semibold">{stat.value}</h2>
+            <p className="text-gray-400 text-sm">{stat.label}</p>
+          </div>
+        ))}
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Tasks Monitoring */}
-        <motion.section
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6"
-        >
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <svg className="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-              Student Tasks
-            </h2>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-blue-500"
-              aria-label="Sort tasks by"
+      {/* Student Search & List */}
+      <div className="bg-gray-900/60 border border-gray-700 rounded-3xl p-6 backdrop-blur-lg">
+        <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
+          <h3 className="text-2xl font-bold text-cyan-300 flex items-center gap-2">
+            <FiUsers /> Students List
+          </h3>
+          <div className="flex items-center bg-gray-800 px-3 py-2 rounded-lg">
+            <FiSearch className="text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search student..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="bg-transparent text-white ml-2 outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5">
+          {filteredStudents.map((s) => (
+            <div
+              key={s.id}
+              onClick={() => setSelectedStudent(s)}
+              className={`cursor-pointer p-4 rounded-2xl border transition-all duration-300 text-center hover:scale-105 hover:shadow-xl ${
+                selectedStudents.includes(s.id)
+                  ? "bg-indigo-800/60 border-blue-500"
+                  : "bg-gray-800/40 border-gray-700"
+              }`}
+              onDoubleClick={() => toggleStudent(s.id)}
             >
-              <option value="dueDate">Sort by Due Date</option>
-              <option value="priority">Sort by Priority</option>
-            </select>
-          </div>
-          <div className="space-y-4 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-indigo-500 scrollbar-track-gray-200 dark:scrollbar-track-gray-700">
-            {sortedTasks.map((task, index) => (
-              <div key={index} className="flex items-center justify-between p-4 bg-gray-100/50 dark:bg-gray-700/50 rounded-xl shadow-md transition hover:scale-105">
-                <div className="flex-1">
-                  <span className={`text-base font-medium ${task.completed ? "line-through text-gray-500" : ""}`}>{task.text}</span>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Due: {task.dueDate} | Priority: {task.priority}</p>
-                </div>
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => toggleTaskComplete(index)}
-                    className={`px-4 py-2 rounded-lg text-white font-medium ${task.completed ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"} transition`}
-                    aria-label={task.completed ? "Mark as incomplete" : "Mark as complete"}
-                  >
-                    {task.completed ? "Completed" : "Pending"}
-                  </button>
-                  <button
-                    onClick={() => deleteTask(index)}
-                    className="px-4 py-2 rounded-lg bg-gray-500 text-white hover:bg-gray-600 transition font-medium"
-                    aria-label="Delete task"
-                  >
-                    Delete
-                  </button>
-                </div>
+              <div className="text-4xl">{s.avatar}</div>
+              <h4 className="text-sm font-medium mt-2">{s.name}</h4>
+              <p className="text-xs text-gray-400">{s.class}</p>
+              <div className="w-full mt-2 bg-gray-700 h-2 rounded-full">
+                <div
+                  className="h-2 bg-gradient-to-r from-green-400 to-teal-500 rounded-full"
+                  style={{ width: `${s.progress}%` }}
+                ></div>
               </div>
-            ))}
-          </div>
-        </motion.section>
+              <p className="text-xs mt-1 text-green-400">{s.progress}%</p>
+            </div>
+          ))}
+        </div>
+      </div>
 
-        {/* Assign Homework & Message Panel */}
-        <motion.section
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6"
-        >
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-            <svg className="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-            </svg>
-            Manage Student
-          </h2>
-          <h3 className="text-lg font-semibold mb-3">Assign Homework</h3>
+      {/* Assign Homework */}
+      <form
+        onSubmit={handleAssign}
+        className="bg-gray-900/60 border border-purple-900/40 rounded-3xl mt-10 p-8"
+      >
+        <h3 className="text-2xl font-semibold text-purple-300 mb-6 flex items-center gap-2">
+          <FiPlus /> Assign Homework
+        </h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <input
             type="text"
-            value={newHomework}
-            onChange={(e) => setNewHomework(e.target.value)}
-            placeholder="Homework description..."
-            className="w-full p-4 mb-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-purple-500 transition text-lg"
-            aria-label="Homework description"
+            placeholder="Homework Title"
+            value={formData.title}
+            onChange={(e) =>
+              setFormData({ ...formData, title: e.target.value })
+            }
+            className="p-4 rounded-xl bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-blue-500 outline-none"
           />
-          <div className="flex gap-3 mb-4">
-            <input
-              type="date"
-              value={newDueDate}
-              onChange={(e) => setNewDueDate(e.target.value)}
-              className="flex-1 p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-purple-500 transition"
-              aria-label="Due date"
-            />
-            <select
-              value={newPriority}
-              onChange={(e) => setNewPriority(e.target.value)}
-              className="flex-1 p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-purple-500 transition"
-              aria-label="Priority"
+          <input
+            type="date"
+            value={formData.dueDate}
+            onChange={(e) =>
+              setFormData({ ...formData, dueDate: e.target.value })
+            }
+            className="p-4 rounded-xl bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-purple-500 outline-none"
+          />
+        </div>
+
+        <textarea
+          placeholder="Describe homework details..."
+          value={formData.description}
+          onChange={(e) =>
+            setFormData({ ...formData, description: e.target.value })
+          }
+          className="w-full mt-6 p-4 bg-gray-800 border border-gray-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+          rows="4"
+        />
+
+        <button
+          type="submit"
+          className="w-full mt-6 py-4 rounded-xl bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-700 font-semibold text-lg hover:scale-105 transition-all shadow-lg"
+        >
+          Assign Homework 🚀
+        </button>
+      </form>
+
+      {/* Modal for Student Detail */}
+      {selectedStudent && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex justify-center items-center z-50">
+          <div className="bg-gray-900/90 rounded-3xl p-8 max-w-lg w-full relative border border-indigo-700">
+            <button
+              className="absolute top-3 right-3 text-gray-400 hover:text-white"
+              onClick={() => setSelectedStudent(null)}
             >
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
-            </select>
+              <FiX size={24} />
+            </button>
+            <div className="text-center mb-6">
+              <div className="text-5xl">{selectedStudent.avatar}</div>
+              <h2 className="text-2xl font-bold mt-2">{selectedStudent.name}</h2>
+              <p className="text-gray-400">{selectedStudent.class}</p>
+            </div>
+            <div className="mb-4">
+              <h3 className="text-lg font-semibold text-cyan-300 mb-2 flex items-center gap-2">
+                <FiBookOpen /> Homework History
+              </h3>
+              <ul className="space-y-2">
+                {selectedStudent.history.map((h, idx) => (
+                  <li
+                    key={idx}
+                    className="flex justify-between items-center bg-gray-800/60 p-3 rounded-lg"
+                  >
+                    <span>{h.title}</span>
+                    <span
+                      className={`text-sm px-3 py-1 rounded-full ${
+                        h.status === "Completed"
+                          ? "bg-green-600/60"
+                          : "bg-yellow-600/60"
+                      }`}
+                    >
+                      {h.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="text-center mt-6">
+              <FiAward className="text-yellow-400 inline-block mr-2" />
+              <span className="text-green-400 font-semibold">
+                Progress: {selectedStudent.progress}%
+              </span>
+            </div>
           </div>
-          <button
-            onClick={handleAssignHomework}
-            className="w-full bg-purple-600 text-white py-3 rounded-xl hover:bg-purple-700 transition font-bold text-lg mb-6"
-            aria-label="Assign homework"
-          >
-            Assign Now
-          </button>
-
-          <h3 className="text-lg font-semibold mb-3">Send Message/Feedback</h3>
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Write your message or feedback..."
-            className="w-full h-32 p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-purple-500 transition resize-none text-lg"
-            aria-label="Message to student"
-          />
-          <button
-            onClick={sendMessage}
-            className="w-full bg-indigo-600 text-white py-3 rounded-xl hover:bg-indigo-700 transition font-bold text-lg mt-3"
-            aria-label="Send message"
-          >
-            Send Message
-          </button>
-
-          <button
-            onClick={exportData}
-            className="w-full bg-green-600 text-white py-3 rounded-xl hover:bg-green-700 transition font-bold text-lg mt-6"
-            aria-label="Export data"
-          >
-            Export Student Data
-          </button>
-        </motion.section>
-      </div>
+        </div>
+      )}
     </div>
   );
-}
+};
+
+export default GuardianPage;
