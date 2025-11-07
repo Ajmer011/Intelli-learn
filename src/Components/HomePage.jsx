@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-
+import Features from "./Features.jsx";
 // Before
 // import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
@@ -22,6 +22,22 @@ const quotes = [
   "Your only limit is your mind.",
 ];
 
+
+
+ const tasks = [
+    { title: "Review Math Chapter 3", priority: "High", done: false },
+    { title: "Write History notes", priority: "Medium", done: false },
+    { title: "Practice vocabulary flashcards", priority: "Low", done: true },
+  ];
+
+  const progressData = [
+    { label: "Tasks Completed", value: 33, text: "1/3", color: "#FFD54F" },
+    { label: "Chapters", value: 70, text: "7 Ch", color: "#00E676" },
+    { label: "Flashcards Mastered", value: 90, text: "120", color: "#40C4FF" },
+    { label: "Study Streak", value: 80, text: "5 Days", color: "#FF7043" },
+  ];
+
+  
 const studyTips = [
   "Take regular breaks to improve focus.",
   "Use active recall for better retention.",
@@ -716,105 +732,120 @@ export default function DashboardWithHistory() {
                   </div>
                 </div>
               </motion.section>
+             
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <motion.section
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.1 }}
-                  className="lg:col-span-1 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 flex flex-col"
-                >
-                  <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-gray-800 dark:text-white">
-                    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                    </svg>
-                    Today's Tasks
-                  </h2>
-                  <TasksList taskList={tasks} onToggle={toggleDone} isDraggable />
-                  <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                    <input
-                      type="text"
-                      placeholder="Enter new task..."
-                      value={newTaskText}
-                      onChange={(e) => setNewTaskText(e.target.value)}
-                      className="flex-grow px-5 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-base transition"
-                    />
-                    <select
-                      value={newTaskPriority}
-                      onChange={(e) => setNewTaskPriority(e.target.value)}
-                      className="px-5 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-base"
-                    >
-                      <option value="High">High</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Low">Low</option>
-                    </select>
-                    <button
-                      onClick={addTask}
-                      className="bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition font-semibold"
-                    >
-                      Add Task
-                    </button>
-                  </div>
-                </motion.section>
+ <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
-                <ProgressSummary
-                  progress={{
-                    totalTasks,
-                    completedTasks,
-                    chaptersCompleted,
-                    flashcardsMastered,
-                    studyStreakDays,
-                  }}
-                />
+  {/* --- Tasks Section --- */}
+  <motion.section
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.5 }}
+    className="lg:col-span-1 
+               backdrop-blur-2xl bg-white/5 border border-white/20 
+               rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.45)]
+               p-8 flex flex-col hover:shadow-[0_12px_55px_rgba(0,0,0,0.6)] transition-all duration-300"
+  >
+    <div className="flex items-center gap-3 mb-6">
+      <div className="h-10 w-10 grid place-items-center rounded-xl 
+                      bg-gradient-to-br from-cyan-400 to-blue-500 text-white shadow-lg">
+        ✅
+      </div>
+      <h2 className="text-2xl font-bold text-white tracking-wide">
+        Today’s Tasks
+      </h2>
+    </div>
 
-                <motion.section
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.3 }}
-                  className="lg:col-span-1 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 flex flex-col items-center"
-                >
-                  <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-gray-800 dark:text-white">
-                    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Pomodoro Focus
-                  </h2>
-                  <div className="text-5xl font-mono mb-6 text-gray-800 dark:text-white bg-gray-100 dark:bg-gray-700 px-8 py-4 rounded-xl shadow-inner">
-                    {formatTime(timeLeft)}
-                  </div>
-                  <div className="flex gap-4">
-                    {!isRunning ? (
-                      <Link to="/timer">
-                        <button
-                          onClick={() => setIsRunning(true)}
-                          className="bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 transition font-semibold"
-                        >
-                          Start Session
-                        </button>
-                      </Link>
-                    ) : (
-                      <button
-                        onClick={() => setIsRunning(false)}
-                        className="bg-yellow-600 text-white px-6 py-3 rounded-xl hover:bg-yellow-700 transition font-semibold"
-                      >
-                        Pause
-                      </button>
-                    )}
-                    <button
-                      onClick={() => {
-                        setIsRunning(false);
-                        setTimeLeft(mode === "work" ? workDuration : breakDuration);
-                      }}
-                      className="bg-red-600 text-white px-6 py-3 rounded-xl hover:bg-red-700 transition font-semibold"
-                    >
-                      Reset
-                    </button>
-                  </div>
-                  <p className="mt-4 text-base text-gray-500 dark:text-gray-400 font-medium">
-                    Current Mode: {mode === "work" ? "Focus Time" : "Break Time"}
-                  </p>
-                </motion.section>
-              </div>
+    <TasksList taskList={tasks} onToggle={toggleDone} isDraggable />
+
+    {/* Input Row */}
+    
+  </motion.section>
+
+  {/* --- Progress Summary --- */}
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.55 }}
+    className="lg:col-span-1 
+               backdrop-blur-2xl bg-white/5 border border-white/20 
+               rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.45)]
+               hover:shadow-[0_12px_55px_rgba(0,0,0,0.6)] transition-all duration-300"
+  >
+    <ProgressSummary
+      progress={{
+        totalTasks,
+        completedTasks,
+        chaptersCompleted,
+        flashcardsMastered,
+        studyStreakDays,
+      }}
+    />
+  </motion.div>
+
+  {/* --- Pomodoro Section --- */}
+  <motion.section
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.55, delay: 0.1 }}
+    className="lg:col-span-1 
+               backdrop-blur-2xl bg-white/5 border border-white/20 
+               rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.45)]
+               p-8 flex flex-col items-center hover:shadow-[0_12px_55px_rgba(0,0,0,0.6)] transition-all duration-300"
+  >
+    <div className="flex items-center gap-3 mb-6">
+      <div className="h-10 w-10 grid place-items-center rounded-xl 
+                      bg-gradient-to-br from-rose-400 to-purple-500 text-white shadow-lg">
+        ⏱️
+      </div>
+      <h2 className="text-2xl font-bold text-white tracking-wide">
+        Pomodoro Focus
+      </h2>
+    </div>
+
+    <div className="text-5xl font-mono mb-6 text-white bg-white/10 border border-white/20
+                    px-10 py-5 rounded-2xl shadow-inner tracking-wider">
+      {formatTime(timeLeft)}
+    </div>
+
+    <div className="flex gap-4">
+      {!isRunning ? (
+      <Link to="/timer"> <button
+          onClick={() => setIsRunning(true)}
+          className="px-6 py-3 rounded-xl bg-green-500/80 hover:bg-green-500 text-white font-semibold transition-all"
+        >
+          Start
+        </button></Link>
+      ) : (
+        <button
+          onClick={() => setIsRunning(false)}
+          className="px-6 py-3 rounded-xl bg-yellow-500/80 hover:bg-yellow-500 text-white font-semibold transition-all"
+        >
+          Pause
+        </button>
+      )}
+      <button
+        onClick={() => {
+          setIsRunning(false);
+          setTimeLeft(mode === 'work' ? workDuration : breakDuration);
+        }}
+        className="px-6 py-3 rounded-xl bg-red-500/80 hover:bg-red-500 text-white font-semibold transition-all"
+      >
+        Reset
+      </button>
+    </div>
+
+    <p className="mt-4 text-sm text-white/60">
+      Mode: {mode === "work" ? "Focus Session" : "Break"}
+    </p>
+  </motion.section>
+
+</div>
+
+
+
+<Features />
+              
 
               <motion.section
                 initial={{ opacity: 0, y: 30 }}
@@ -964,6 +995,8 @@ export default function DashboardWithHistory() {
             </>
           )}
 
+
+
       
           
 
@@ -1017,7 +1050,7 @@ export default function DashboardWithHistory() {
           <path d="M11.3 1L3 13h7v6l8-12h-7L11.3 1z" />
         </svg>
 
-        Play Game & Quizes
+        Play Games
 
         {/* Glow Overlay */}
         <span className="absolute inset-0 bg-white opacity-0 hover:opacity-10 transition-opacity duration-300 rounded-full" />
@@ -1025,7 +1058,7 @@ export default function DashboardWithHistory() {
     </Link>
           
 
-          <Link to="/chat">
+          
             <motion.button
               className="fixed bottom-8 right-8 px-8 py-4 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold text-base shadow-2xl hover:shadow-3xl hover:from-blue-600 hover:to-purple-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 flex items-center gap-3 overflow-hidden z-50"
               initial={{ scale: 1 }}
@@ -1050,7 +1083,7 @@ export default function DashboardWithHistory() {
               Chat with AI Tutor
               <span className="absolute inset-0 bg-white opacity-0 hover:opacity-5 transition-opacity duration-300" />
             </motion.button>
-          </Link>
+         
 
 
 
@@ -1077,13 +1110,17 @@ export default function DashboardWithHistory() {
           </div>
           <h3 className="font-bold text-lg">Take a Test</h3>
           <p className="text-sm text-gray-200 mt-1">Test your knowledge & earn points!</p>
-          <Link to="/take-test">
+          <Link to="/quize">
             <button className="mt-4 px-5 py-1.5 rounded-full bg-white text-purple-700 font-semibold hover:bg-purple-200 transition-all duration-300">
               Start
             </button>
           </Link>
         </div>
       </div>
+
+      {/* Other dashboard sections */}
+      
+      {/* Continue other components */}
 
       {/* Question Search Card */}
       <div className="w-64 bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 rounded-2xl p-6 shadow-2xl hover:shadow-[0_0_25px_rgba(255,255,255,0.6)] transition-all duration-300 transform hover:scale-105 cursor-pointer">
@@ -1135,6 +1172,7 @@ export default function DashboardWithHistory() {
             </motion.section>
             
           )}
+          
         </main>
       </div>
     </div>

@@ -18,7 +18,8 @@ import ProfilePage from './Components/ProfilePage';
 import Setting from './Components/Setting'; 
 import HomeworkPage from './Components/Homework'; 
 import Game from './Components/Game';
-import Chatbot from './UniquePages/AImentor.jsx';
+import Quizes from './Components/Quizes';
+
 
 
 function App() {
@@ -49,7 +50,12 @@ function App() {
                  <Route path="/setting" element={<Setting />} />
                  <Route path="/homework" element={<HomeworkPage />} />
                  <Route path="/play-game" element={<Game />} />
-                  <Route path="/chat" element={<Chatbot />} />
+                 <Route path="/quize" element={<Quizes />} />
+                 
+
+
+                  
+               
                 
               
       </Routes>

@@ -4,13 +4,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 const StudentProfile = () => {
   const [student, setStudent] = useState({
     id: 1,
-    name: 'Aijmer Khan',
-    email: 'aijmer.khan@example.com',
-    age: 18,
-    grade: '12th Grade',
-    subjects: ['Math', 'Science', 'English', 'History'],
+    name: 'Ajmer thakur',
+    email: 'thakurajmer0111@gmail.com',
+    age: 21,
+    grade: '4th year',
+    subjects: ['C++', 'Java', 'JavaScript', 'Mern Stack'],
     bio: 'Passionate about learning new things and excelling in academics. Focused on STEM subjects.',
-    profilePic: 'https://via.placeholder.com/150?text=Aijmer',
+    profilePic: 'https://via.placeholder.com/150?text=Ajmer',
     progress: { overall: 75, chaptersCompleted: 7, totalChapters: 10, tasksCompleted: 12, totalTasks: 15 },
     recentTasks: [
       { id: 1, title: 'Review Math Chapter 3', completed: true, priority: 'high' },
